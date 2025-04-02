@@ -1118,7 +1118,10 @@ endfunction()
 
 
 function(ADD_CONAN_REMOTE)
-    cmake_parse_arguments(CONAN_REMOTE "NO_FORCE;LOGIN" "URL;NAME;LOGIN_USERNAME;LOGIN_PASSWORD;EXECUTABLE" "" ${ARGN})
+    cmake_parse_arguments(CONAN_REMOTE "NO_FORCE;LOGIN" "CONAN_COMMAND;URL;NAME;LOGIN_USERNAME;LOGIN_PASSWORD" "" ${ARGN})
+    if(NOT CONAN_REMOTE_CONAN_COMMAND) 
+        message(FATAL_ERROR "CONAN_ADD_REMOTE must be called with CONAN_COMMAND argument!")
+    endif()
     if(NOT CONAN_REMOTE_URL OR NOT CONAN_REMOTE_NAME)
         message(FATAL_ERROR "CONAN_ADD_REMOTE must be called with URL and NAME arguments!")
     endif()
@@ -1127,17 +1130,13 @@ function(ADD_CONAN_REMOTE)
         message(FATAL_ERROR "CONAN_ADD_REMOTE with LOGIN option must be called with LOGIN_USERNAME and LOGIN_PASSWORD arguments!")
     endif()
 
-    if(NOT CONAN_EXECUTABLE)
-        set(CONAN_EXECUTABLE "conan")
-    endif()
-
     if(CONAN_REMOTE_NO_FORCE)
         set(FORCE_FLAG)
     else()
         set(FORCE_FLAG --force)
     endif()
     execute_process(COMMAND
-            ${CONAN_EXECUTABLE} remote add
+            ${CONAN_REMOTE_CONAN_COMMAND} remote add
             ${CONAN_REMOTE_NAME}
             ${CONAN_REMOTE_URL}
             ${FORCE_FLAG}
@@ -1145,7 +1144,7 @@ function(ADD_CONAN_REMOTE)
 
     if(CONAN_REMOTE_LOGIN)
         execute_process(COMMAND
-            ${CONAN_EXECUTABLE} remote login
+            ${CONAN_REMOTE_CONAN_COMMAND} remote login 
             ${CONAN_REMOTE_NAME}
             ${CONAN_REMOTE_LOGIN_USERNAME}
             -p ${CONAN_REMOTE_LOGIN_PASSWORD}
